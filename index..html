@@ -1,0 +1,677 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary)}
+.app{max-width:1100px;margin:0 auto;padding:1.25rem 1rem}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:10px}
+.topbar h1{font-size:17px;font-weight:500}
+.topbar-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:3px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:3px;border:0.5px solid var(--color-border-tertiary);margin-bottom:1.25rem;flex-wrap:wrap}
+.tab{padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);white-space:nowrap}
+.tab.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500;border:0.5px solid var(--color-border-tertiary)}
+.section{display:none}.section.active{display:block}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.25rem}
+.kpi{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.875rem;min-width:0}
+.kpi-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:5px}
+.kpi-val{font-size:20px;font-weight:500}
+.kpi-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px}
+.kpi-val.green{color:var(--color-text-success)}.kpi-val.red{color:var(--color-text-danger)}.kpi-val.amber{color:var(--color-text-warning)}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.125rem;margin-bottom:1rem}
+.card-title{font-size:13px;font-weight:500;margin-bottom:.875rem;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.badge{font-size:11px;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.badge-g{background:var(--color-background-success);color:var(--color-text-success)}
+.badge-r{background:var(--color-background-danger);color:var(--color-text-danger)}
+.badge-a{background:var(--color-background-warning);color:var(--color-text-warning)}
+.badge-b{background:var(--color-background-info);color:var(--color-text-info)}
+.badge-n{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+select,input[type=text],input[type=number],textarea{width:100%;padding:6px 9px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:12px;font-family:var(--font-sans)}
+textarea{resize:vertical;min-height:52px}
+button.btn{padding:6px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);font-size:12px;cursor:pointer;font-family:var(--font-sans)}
+button.btn:hover{background:var(--color-background-secondary)}
+button.btn-primary{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+button.btn-success{background:var(--color-background-success);color:var(--color-text-success);border-color:var(--color-border-success)}
+button.btn-sm{padding:3px 9px;font-size:11px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.form-full{margin-bottom:10px}
+label.fl{font-size:11px;color:var(--color-text-secondary);display:block;margin-bottom:3px}
+.dept-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.dept-table th{font-size:11px;font-weight:500;color:var(--color-text-secondary);padding:7px 8px;text-align:left;border-bottom:0.5px solid var(--color-border-tertiary);overflow:hidden}
+.dept-table td{padding:7px 8px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dept-table tr:last-child td{border-bottom:none}
+.progress-bar{height:5px;border-radius:3px;background:var(--color-background-secondary);overflow:hidden;min-width:60px}
+.progress-fill{height:100%;border-radius:3px}
+.pf-g{background:#22c55e}.pf-a{background:#f59e0b}.pf-r{background:#ef4444}
+.del-item{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;margin-bottom:7px}
+.del-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.del-title{font-size:12px;font-weight:500;line-height:1.4}
+.del-meta{font-size:11px;color:var(--color-text-secondary);margin-bottom:5px}
+.del-prog-row{display:flex;align-items:center;gap:8px}
+.del-prog-row label{font-size:11px;color:var(--color-text-secondary);white-space:nowrap}
+.del-prog-row input[type=range]{flex:1}
+.del-prog-row span{font-size:11px;font-weight:500;min-width:28px;text-align:right}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--color-text-tertiary);font-size:13px;padding:1px 3px;line-height:1}
+.del-btn:hover{color:var(--color-text-danger)}
+.empty-state{text-align:center;padding:1.5rem;color:var(--color-text-tertiary);font-size:12px}
+.chart-bars{display:flex;align-items:flex-end;gap:5px;height:110px;margin-top:6px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.bar{width:100%;border-radius:3px 3px 0 0;min-height:3px}
+.bar-label{font-size:10px;color:var(--color-text-secondary);text-align:center;overflow:hidden;width:100%;text-overflow:ellipsis;white-space:nowrap}
+.bar-val{font-size:10px;font-weight:500;color:var(--color-text-secondary)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.save-toast{position:absolute;top:8px;right:12px;background:var(--color-background-success);color:var(--color-text-success);font-size:11px;padding:4px 10px;border-radius:var(--border-radius-md);opacity:0;transition:opacity .3s;pointer-events:none;border:0.5px solid var(--color-border-success)}
+.step-nav{display:flex;gap:6px;align-items:center;margin-bottom:1rem}
+.step-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.step-dot.active{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+.step-dot.done{background:var(--color-background-success);color:var(--color-text-success);border-color:var(--color-border-success)}
+.step-line{flex:1;height:1px;background:var(--color-border-tertiary)}
+.step-panel{display:none}.step-panel.active{display:block}
+.suggestion-chip{display:inline-block;padding:4px 10px;border:0.5px solid var(--color-border-secondary);border-radius:12px;font-size:11px;cursor:pointer;margin:3px;background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.suggestion-chip:hover{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+.okr-box{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;margin-bottom:8px;background:var(--color-background-secondary)}
+.okr-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px}
+.okr-val{font-size:12px;font-weight:500}
+.kr-item{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.kr-item:last-child{border-bottom:none}
+.kr-num{font-size:11px;color:var(--color-text-info);font-weight:500;min-width:22px;margin-top:1px}
+.export-section{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:580px){.form-row,.form-row-3,.two-col,.export-section{grid-template-columns:1fr}.topbar{flex-direction:column;align-items:flex-start}}
+</style>
+
+<div class="app" style="position:relative">
+  <div id="toast" class="save-toast">已自动保存</div>
+  <div class="topbar">
+    <div>
+      <h1>AIxC HRIS 月度人效看板</h1>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">数据自动保存至本地 · Monthly Workforce Performance Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <select id="monthSel" style="width:auto;min-width:110px" onchange="renderAll()">
+        <option value="2025-10">Oct 2025</option>
+        <option value="2025-11">Nov 2025</option>
+        <option value="2025-12">Dec 2025</option>
+        <option value="2026-01" selected>Jan 2026</option>
+        <option value="2026-02">Feb 2026</option>
+        <option value="2026-03">Mar 2026</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('overview',this)">总览</button>
+    <button class="tab" onclick="switchTab('entry',this)">录入目标</button>
+    <button class="tab" onclick="switchTab('dept',this)">部门详情</button>
+    <button class="tab" onclick="switchTab('trend',this)">趋势</button>
+    <button class="tab" onclick="switchTab('decomp',this)">目标拆解</button>
+    <button class="tab" onclick="switchTab('export',this)">导出报告</button>
+  </div>
+
+  <div id="tab-overview" class="section active"></div>
+  <div id="tab-entry" class="section"></div>
+  <div id="tab-dept" class="section"></div>
+  <div id="tab-trend" class="section"></div>
+  <div id="tab-decomp" class="section"></div>
+  <div id="tab-export" class="section"></div>
+</div>
+
+<script>
+const DEPTS=[
+  {id:'rwa',name:'RWA & EAI Ecosystem Dev.',type:'biz'},
+  {id:'bestrade',name:'BesTrade DeAI & Web3',type:'biz'},
+  {id:'ues',name:'UES',type:'support'},
+  {id:'cm',name:'Capital Markets & IR',type:'support'},
+  {id:'lab',name:'Lab',type:'support'},
+  {id:'product',name:'Product',type:'support'},
+  {id:'ai',name:'AI Blockchain R&D',type:'biz'},
+  {id:'finance',name:'Finance',type:'support'},
+  {id:'legal',name:'Legal',type:'support'},
+  {id:'hr',name:'HR',type:'support'},
+  {id:'strategy',name:'Strategy & Risk Mgmt',type:'support'},
+  {id:'it',name:'IT & Corporate Ops',type:'support'},
+  {id:'mgmt',name:'Management',type:'support'},
+];
+const MONTHS=['2025-10','2025-11','2025-12','2026-01','2026-02','2026-03'];
+const ML={'2025-10':'Oct 25','2025-11':'Nov 25','2025-12':'Dec 25','2026-01':'Jan 26','2026-02':'Feb 26','2026-03':'Mar 26'};
+const COST={'2025-10':{rwa:35200,bestrade:29274,ues:9666,cm:39994,lab:0,product:24332,ai:60954,finance:12524,legal:6534,hr:42453,strategy:3630,it:14780,mgmt:58080},'2025-11':{rwa:43450,bestrade:29274,ues:54414,cm:45722,lab:0,product:31419,ai:58666,finance:16305,legal:6534,hr:51779,strategy:3630,it:15551,mgmt:62618},'2025-12':{rwa:40574,bestrade:30073,ues:19258,cm:29421,lab:0,product:29631,ai:60382,finance:14858,legal:5318,hr:20683,strategy:2955,it:14050,mgmt:42599},'2026-01':{rwa:67246,bestrade:32588,ues:32113,cm:12650,lab:16362,product:31205,ai:74906,finance:19973,legal:30679,hr:41976,strategy:5280,it:19151,mgmt:30888},'2026-02':{rwa:68632,bestrade:32588,ues:30607,cm:12650,lab:16362,product:27465,ai:66678,finance:39535,legal:39720,hr:52999,strategy:5280,it:27528,mgmt:62236},'2026-03':{rwa:68632,bestrade:32588,ues:40607,cm:12650,lab:16362,product:27465,ai:66678,finance:39535,legal:39720,hr:52999,strategy:5280,it:27528,mgmt:62236}};
+const WL={'2025-10':{rwa:693,bestrade:433,ues:61,cm:399,lab:0,product:364,ai:606,finance:104,legal:69,hr:510,strategy:17,it:199,mgmt:182},'2025-11':{rwa:693,bestrade:173,ues:491,cm:555,lab:0,product:373,ai:607,finance:191,legal:69,hr:606,strategy:17,it:208,mgmt:199},'2025-12':{rwa:694,bestrade:150,ues:138,cm:62,lab:0,product:358,ai:118,finance:45,legal:12,hr:133,strategy:3,it:62,mgmt:30},'2026-01':{rwa:955,bestrade:520,ues:330,cm:173,lab:260,product:607,ai:1040,finance:291,legal:416,hr:450,strategy:17,it:312,mgmt:199},'2026-02':{rwa:1127,bestrade:520,ues:398,cm:173,lab:260,product:607,ai:1040,finance:424,legal:416,hr:537,strategy:17,it:364,mgmt:278},'2026-03':{rwa:1127,bestrade:520,ues:467,cm:173,lab:260,product:607,ai:1040,finance:424,legal:416,hr:537,strategy:17,it:364,mgmt:278}};
+
+const SK='hris_deliverables_v2';
+const SK2='hris_decomp_v1';
+
+let deliverables={};
+let decompPlans={};
+
+function load(){
+  try{
+    const d=localStorage.getItem(SK);
+    if(d) deliverables=JSON.parse(d);
+    const d2=localStorage.getItem(SK2);
+    if(d2) decompPlans=JSON.parse(d2);
+  }catch(e){}
+}
+function save(){
+  try{
+    localStorage.setItem(SK,JSON.stringify(deliverables));
+    localStorage.setItem(SK2,JSON.stringify(decompPlans));
+    const t=document.getElementById('toast');
+    t.style.opacity='1';
+    setTimeout(()=>t.style.opacity='0',1800);
+  }catch(e){}
+}
+load();
+
+function getM(){return document.getElementById('monthSel').value;}
+function getDels(m){return deliverables[m]||[];}
+function sc(p){return p>=80?'green':p>=50?'amber':'red';}
+function badge(p){return p>=80?'<span class="badge badge-g">达标</span>':p>=50?'<span class="badge badge-a">进行中</span>':'<span class="badge badge-r">落后</span>';}
+function pfcls(p){return p>=80?'pf-g':p>=50?'pf-a':'pf-r';}
+
+function switchTab(t,btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('tab-'+t).classList.add('active');
+  renderAll();
+}
+
+function calcStats(m){
+  return DEPTS.map(d=>{
+    const dd=getDels(m).filter(x=>x.dept===d.id);
+    const avgPct=dd.length>0?Math.round(dd.reduce((s,x)=>s+x.progress,0)/dd.length):null;
+    return{...d,total:dd.length,avgPct,completed:dd.filter(x=>x.progress>=80).length,cost:COST[m]?.[d.id]||0,wl:WL[m]?.[d.id]||0};
+  });
+}
+
+function renderOverview(){
+  const m=getM();
+  const stats=calcStats(m);
+  const dels=getDels(m);
+  const tot=dels.length;
+  const done=dels.filter(x=>x.progress>=80).length;
+  const avg=tot>0?Math.round(dels.reduce((s,x)=>s+x.progress,0)/tot):0;
+  const depts=stats.filter(x=>x.total>0).length;
+  const totalCost=Object.values(COST[m]||{}).reduce((s,v)=>s+v,0);
+  const totalWL=Object.values(WL[m]||{}).reduce((s,v)=>s+v,0);
+  const cph=totalWL>0?Math.round(totalCost/totalWL):0;
+  const c=sc(avg);
+  document.getElementById('tab-overview').innerHTML=`
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">月度 deliverables 达成率</div><div class="kpi-val ${c}">${tot>0?avg+'%':'—'}</div><div class="kpi-sub">${done}/${tot} 个达标 (≥80%)</div></div>
+    <div class="kpi"><div class="kpi-label">已设目标部门</div><div class="kpi-val">${depts}</div><div class="kpi-sub">共 ${DEPTS.length} 个部门</div></div>
+    <div class="kpi"><div class="kpi-label">月度人力成本</div><div class="kpi-val">$${(totalCost/1000).toFixed(0)}K</div><div class="kpi-sub">${ML[m]}</div></div>
+    <div class="kpi"><div class="kpi-label">月度工时</div><div class="kpi-val">${totalWL.toLocaleString()}</div><div class="kpi-sub">$/hr $${cph}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">各部门月度状态
+      <span style="font-size:11px;font-weight:400;color:var(--color-text-secondary)">点击部门名查看详情</span>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="dept-table">
+      <colgroup><col style="width:26%"><col style="width:8%"><col style="width:18%"><col style="width:10%"><col style="width:13%"><col style="width:11%"><col style="width:8%"><col style="width:6%"></colgroup>
+      <thead><tr><th>部门</th><th>类型</th><th>目标完成率</th><th>达标/总数</th><th>成本 ($)</th><th>工时 (hrs)</th><th>$/hr</th><th></th></tr></thead>
+      <tbody>${stats.map(d=>{
+        const dph=d.wl>0?'$'+Math.round(d.cost/d.wl):'—';
+        const bar=d.avgPct!==null?`<div style="display:flex;align-items:center;gap:6px"><div class="progress-bar" style="flex:1"><div class="progress-fill ${pfcls(d.avgPct)}" style="width:${d.avgPct}%"></div></div><span>${d.avgPct}%</span></div>`:'<span style="color:var(--color-text-tertiary)">未录入</span>';
+        return`<tr>
+          <td><span style="cursor:pointer;color:var(--color-text-info)" onclick="goDept('${d.id}')">${d.name}</span></td>
+          <td><span class="badge ${d.type==='biz'?'badge-b':'badge-n'}">${d.type==='biz'?'业务':'支持'}</span></td>
+          <td>${bar}</td>
+          <td>${d.completed}/${d.total}</td>
+          <td>$${d.cost.toLocaleString()}</td>
+          <td>${d.wl}</td>
+          <td>${dph}</td>
+          <td><button class="btn btn-sm" onclick="goEntry('${d.id}')">+目标</button></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function goDept(id){
+  document.querySelectorAll('.tab')[2].click();
+  setTimeout(()=>{const s=document.getElementById('deptSel');if(s){s.value=id;renderDept();}},60);
+}
+function goEntry(id){
+  document.querySelectorAll('.tab')[1].click();
+  setTimeout(()=>{const s=document.getElementById('newDept');if(s) s.value=id;},60);
+}
+
+function renderEntry(){
+  const m=getM();
+  const dels=getDels(m);
+  document.getElementById('tab-entry').innerHTML=`
+  <div class="card">
+    <div class="card-title">新增 Deliverable &nbsp;<span style="font-size:11px;font-weight:400;color:var(--color-text-secondary)">${ML[m]}</span></div>
+    <div class="form-row">
+      <div><label class="fl">部门</label><select id="newDept">${DEPTS.map(d=>`<option value="${d.id}">${d.name}</option>`).join('')}</select></div>
+      <div><label class="fl">目标名称</label><input type="text" id="newTitle" placeholder="例：完成 Q1 合规白皮书初稿"></div>
+    </div>
+    <div class="form-row-3">
+      <div><label class="fl">优先级</label><select id="newPri"><option value="P0">P0 — 必须完成</option><option value="P1" selected>P1 — 重要</option><option value="P2">P2 — 一般</option></select></div>
+      <div><label class="fl">负责人</label><input type="text" id="newOwner" placeholder="姓名"></div>
+      <div><label class="fl">当前进度 (%)</label><input type="number" id="newProg" min="0" max="100" value="0"></div>
+    </div>
+    <div class="form-full"><label class="fl">说明 / 备注（可选）</label><textarea id="newNote" placeholder="目标背景、依赖项、风险点等"></textarea></div>
+    <button class="btn btn-primary" onclick="addDel()">+ 添加目标</button>
+  </div>
+  <div class="card">
+    <div class="card-title">${ML[m]} 已录入目标（${dels.length} 个）
+      <div style="display:flex;gap:7px"><select id="filterDept" style="width:auto;min-width:120px" onchange="renderEntry()"><option value="">全部部门</option>${DEPTS.map(d=>`<option value="${d.id}">${d.name}</option>`).join('')}</select></div>
+    </div>
+    <div id="delsList">${buildDelsList(m)}</div>
+  </div>`;
+}
+
+function buildDelsList(m){
+  const dels=getDels(m);
+  const fd=document.getElementById('filterDept')?.value||'';
+  const filtered=fd?dels.filter(x=>x.dept===fd):dels;
+  if(!filtered.length) return'<div class="empty-state">暂无目标，请在上方录入</div>';
+  return filtered.map(d=>{
+    const ri=dels.indexOf(d);
+    const dn=DEPTS.find(x=>x.id===d.dept)?.name||d.dept;
+    const pb=d.priority==='P0'?'badge-r':d.priority==='P1'?'badge-a':'badge-b';
+    return`<div class="del-item">
+      <div class="del-header">
+        <div style="flex:1;min-width:0">
+          <div class="del-title">${d.title}</div>
+          <div class="del-meta">${dn} · ${d.owner||'未指定'} · <span class="badge ${pb}">${d.priority}</span></div>
+        </div>
+        <div style="display:flex;gap:5px;align-items:center;flex-shrink:0">${badge(d.progress)}<button class="del-btn" onclick="delDel(${ri},'${m}')">✕</button></div>
+      </div>
+      ${d.note?`<div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:6px;padding:5px 7px;background:var(--color-background-secondary);border-radius:4px">${d.note}</div>`:''}
+      <div class="del-prog-row"><label>进度</label><input type="range" min="0" max="100" step="5" value="${d.progress}" oninput="updProg(${ri},'${m}',this.value)"><span class="kpi-val ${sc(d.progress)}" style="font-size:12px">${d.progress}%</span></div>
+    </div>`;
+  }).join('');
+}
+
+function addDel(){
+  const m=getM();
+  const t=document.getElementById('newTitle').value.trim();
+  if(!t){alert('请填写目标名称');return;}
+  if(!deliverables[m]) deliverables[m]=[];
+  deliverables[m].push({dept:document.getElementById('newDept').value,title:t,priority:document.getElementById('newPri').value,owner:document.getElementById('newOwner').value.trim(),progress:parseInt(document.getElementById('newProg').value)||0,note:document.getElementById('newNote').value.trim()});
+  document.getElementById('newTitle').value='';
+  document.getElementById('newOwner').value='';
+  document.getElementById('newProg').value=0;
+  document.getElementById('newNote').value='';
+  save();renderAll();
+}
+function delDel(i,m){if(!confirm('确认删除？'))return;deliverables[m].splice(i,1);save();renderAll();}
+function updProg(i,m,v){if(!deliverables[m])return;deliverables[m][i].progress=parseInt(v);save();renderAll();}
+
+function renderDept(){
+  const m=getM();
+  const deptId=document.getElementById('deptSel')?.value||DEPTS[0].id;
+  const d=DEPTS.find(x=>x.id===deptId);
+  const dels=getDels(m).filter(x=>x.dept===deptId);
+  const cost=COST[m]?.[deptId]||0;
+  const wl=WL[m]?.[deptId]||0;
+  const cph=wl>0?Math.round(cost/wl):0;
+  const avgPct=dels.length>0?Math.round(dels.reduce((s,x)=>s+x.progress,0)/dels.length):null;
+  const maxC=Math.max(...MONTHS.map(x=>COST[x]?.[deptId]||0));
+  document.getElementById('tab-dept').innerHTML=`
+  <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center">
+    <select id="deptSel" style="width:auto;min-width:190px" onchange="renderDept()">${DEPTS.map(x=>`<option value="${x.id}"${x.id===deptId?' selected':''}>${x.name}</option>`).join('')}</select>
+    <span class="badge ${d.type==='biz'?'badge-b':'badge-n'}">${d.type==='biz'?'业务部门':'职能支持'}</span>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">月度达成率</div><div class="kpi-val ${avgPct!==null?sc(avgPct):''}">${avgPct!==null?avgPct+'%':'未录入'}</div><div class="kpi-sub">${dels.filter(x=>x.progress>=80).length}/${dels.length} 达标</div></div>
+    <div class="kpi"><div class="kpi-label">月度成本</div><div class="kpi-val">$${cost.toLocaleString()}</div><div class="kpi-sub">${ML[m]}</div></div>
+    <div class="kpi"><div class="kpi-label">月度工时</div><div class="kpi-val">${wl}</div><div class="kpi-sub">$/hr $${cph||'—'}</div></div>
+    <div class="kpi"><div class="kpi-label">Deliverables</div><div class="kpi-val">${dels.length}</div><div class="kpi-sub">本月录入</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">本月 Deliverables <button class="btn btn-sm btn-primary" onclick="goEntry('${deptId}')">+ 新增</button></div>
+      ${dels.length===0?'<div class="empty-state">暂无目标</div>':dels.map(d=>{
+        const ri=getDels(m).indexOf(d);
+        const pb=d.priority==='P0'?'badge-r':d.priority==='P1'?'badge-a':'badge-b';
+        return`<div class="del-item">
+          <div class="del-header"><div style="flex:1;min-width:0"><div class="del-title">${d.title}</div><div class="del-meta">${d.owner||'未指定'} · <span class="badge ${pb}">${d.priority}</span></div></div>${badge(d.progress)}</div>
+          ${d.note?`<div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:5px">${d.note}</div>`:''}
+          <div class="del-prog-row"><label>进度</label><input type="range" min="0" max="100" step="5" value="${d.progress}" oninput="updProgDept(${ri},'${m}',this.value)"><span class="kpi-val ${sc(d.progress)}" style="font-size:12px">${d.progress}%</span></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">历史成本趋势</div>
+      <div class="chart-bars">${MONTHS.map(mo=>{
+        const c2=COST[mo]?.[deptId]||0;
+        const h=maxC>0?Math.round(c2/maxC*100):0;
+        return`<div class="bar-wrap"><div class="bar-val">$${c2>=1000?(c2/1000).toFixed(0)+'K':c2}</div><div class="bar" style="height:${h}%;background:${mo===m?'var(--color-text-info)':'var(--color-border-secondary)'}"></div><div class="bar-label">${ML[mo]}</div></div>`;
+      }).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function updProgDept(i,m,v){if(!deliverables[m])return;deliverables[m][i].progress=parseInt(v);save();renderAll();}
+
+function renderTrend(){
+  const tots=MONTHS.map(m=>({m,cost:Object.values(COST[m]||{}).reduce((s,v)=>s+v,0),wl:Object.values(WL[m]||{}).reduce((s,v)=>s+v,0),dels:getDels(m).length,avg:getDels(m).length>0?Math.round(getDels(m).reduce((s,x)=>s+x.progress,0)/getDels(m).length):null}));
+  const maxC=Math.max(...tots.map(x=>x.cost));
+  const maxW=Math.max(...tots.map(x=>x.wl));
+  document.getElementById('tab-trend').innerHTML=`
+  <div class="two-col" style="margin-bottom:1rem">
+    <div class="card"><div class="card-title">月度人力成本趋势</div><div class="chart-bars">${tots.map(x=>{const h=maxC>0?Math.round(x.cost/maxC*100):0;return`<div class="bar-wrap"><div class="bar-val">$${(x.cost/1000).toFixed(0)}K</div><div class="bar" style="height:${h}%;background:${x.m===getM()?'var(--color-text-info)':'var(--color-border-secondary)'}"></div><div class="bar-label">${ML[x.m]}</div></div>`;}).join('')}</div></div>
+    <div class="card"><div class="card-title">月度工时趋势</div><div class="chart-bars">${tots.map(x=>{const h=maxW>0?Math.round(x.wl/maxW*100):0;return`<div class="bar-wrap"><div class="bar-val">${x.wl}</div><div class="bar" style="height:${h}%;background:${x.m===getM()?'#22c55e':'var(--color-border-secondary)'}"></div><div class="bar-label">${ML[x.m]}</div></div>`;}).join('')}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Deliverables 月度达成率</div>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:7px">
+      ${tots.map(x=>{
+        const bg=x.avg===null?'var(--color-background-secondary)':x.avg>=80?'var(--color-background-success)':x.avg>=50?'var(--color-background-warning)':'var(--color-background-danger)';
+        const tc=x.avg===null?'var(--color-text-tertiary)':x.avg>=80?'var(--color-text-success)':x.avg>=50?'var(--color-text-warning)':'var(--color-text-danger)';
+        return`<div style="background:${bg};border-radius:var(--border-radius-md);padding:10px 6px;text-align:center;border:0.5px solid var(--color-border-tertiary)"><div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:3px">${ML[x.m]}</div><div style="font-size:17px;font-weight:500;color:${tc}">${x.avg!==null?x.avg+'%':'—'}</div><div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px">${x.dels} 个目标</div></div>`;
+      }).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">业务 vs 支持部门成本占比</div>
+    ${MONTHS.map(mo=>{
+      const biz=['rwa','bestrade','ai'];
+      const bc=biz.reduce((s,id)=>s+(COST[mo]?.[id]||0),0);
+      const tot=Object.values(COST[mo]||{}).reduce((s,v)=>s+v,0);
+      const bp=tot>0?Math.round(bc/tot*100):0;
+      return`<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span>${ML[mo]}</span><span style="color:var(--color-text-secondary)">业务 ${bp}% · 支持 ${100-bp}% · $${(tot/1000).toFixed(0)}K</span></div><div style="height:9px;border-radius:5px;background:var(--color-background-secondary);overflow:hidden;display:flex"><div style="width:${bp}%;background:var(--color-text-info);border-radius:5px 0 0 5px"></div></div></div>`;
+    }).join('')}
+    <div style="display:flex;gap:14px;margin-top:7px;font-size:11px;color:var(--color-text-secondary)"><span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:var(--color-text-info);display:inline-block"></span>业务部门</span><span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:var(--color-border-secondary);display:inline-block"></span>支持部门</span></div>
+  </div>`;
+}
+
+const DECOMP_TEMPLATES={
+  biz:[
+    {kr:'明确本月核心业务交付物（产品/服务/合作）',hint:'例：完成 X 功能上线 / 签署 Y 合作协议'},
+    {kr:'设定可量化的业务指标目标',hint:'例：获客 N 个 / 交付报告 N 份 / 完成技术评审'},
+    {kr:'识别关键风险与依赖项',hint:'例：依赖 IT 资源 / 需法务审批 / 外部合作方配合'},
+    {kr:'制定本月团队协作计划',hint:'例：跨部门对齐会 / 周会节奏 / 信息同步机制'},
+  ],
+  support:[
+    {kr:'明确本月服务支持范围与优先级',hint:'例：优先支持 X 业务部门 / 完成 Y 流程优化'},
+    {kr:'设定服务质量指标',hint:'例：响应时效 N 小时 / 处理请求 N 件 / 满意度目标'},
+    {kr:'规划提效或流程改进事项',hint:'例：自动化 X 流程 / 更新制度文件 / 建立知识库'},
+    {kr:'与业务部门需求对齐',hint:'例：月初需求收集会 / 反馈机制建立'},
+  ]
+};
+
+let decompStep=0;
+let decompDraft={dept:'',month:'',objective:'',krs:[]};
+
+function renderDecomp(){
+  const el=document.getElementById('tab-decomp');
+  el.innerHTML=`
+  <div class="card">
+    <div class="card-title">月度目标拆解引导
+      <span style="font-size:11px;font-weight:400;color:var(--color-text-secondary)">帮助部门 Leader 完成目标分解 → 自动生成 Deliverables</span>
+    </div>
+    <div class="step-nav">
+      ${['选择部门','设定目标','拆解 KR','确认生成'].map((s,i)=>`<div class="step-dot ${i<decompStep?'done':i===decompStep?'active':''}">${i<decompStep?'✓':i+1}</div>${i<3?'<div class="step-line"></div>':''}`).join('')}
+    </div>
+    <div id="decompBody"></div>
+  </div>
+  <div class="card" id="savedPlansCard">
+    <div class="card-title">已保存的拆解方案 <span style="font-size:11px;font-weight:400;color:var(--color-text-secondary)">可一键导入为 Deliverables</span></div>
+    <div id="savedPlans">${renderSavedPlans()}</div>
+  </div>`;
+  renderDecompStep();
+}
+
+function renderDecompStep(){
+  const b=document.getElementById('decompBody');
+  if(!b) return;
+  if(decompStep===0){
+    b.innerHTML=`
+    <div class="form-row">
+      <div><label class="fl">选择部门</label><select id="dcDept">${DEPTS.map(d=>`<option value="${d.id}"${d.id===decompDraft.dept?' selected':''}>${d.name}</option>`).join('')}</select></div>
+      <div><label class="fl">拆解月份</label><select id="dcMonth">${MONTHS.map(m=>`<option value="${m}"${m===decompDraft.month?' selected':''}>${ML[m]}</option>`).join('')}</select></div>
+    </div>
+    <button class="btn btn-primary" onclick="dcNext0()">下一步 →</button>`;
+  } else if(decompStep===1){
+    const d=DEPTS.find(x=>x.id===decompDraft.dept);
+    b.innerHTML=`
+    <div style="margin-bottom:10px"><span class="badge badge-b">${d?.name}</span> <span class="badge badge-n">${ML[decompDraft.month]}</span></div>
+    <div class="form-full"><label class="fl">本月核心目标（Objective）</label><input type="text" id="dcObj" value="${decompDraft.objective}" placeholder="例：完善 RWA 生态合作网络，推进 3 个战略合作落地"></div>
+    <div style="margin-bottom:10px">
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:6px">快速选择目标模版</div>
+      ${(d?.type==='biz'?['推进核心产品里程碑','完成战略合作签约','扩大用户/客户规模','技术研发突破','市场进入/拓展']:['提升服务效率与质量','完成制度流程优化','强化跨部门协作','人才招聘/培养计划','合规与风控优化']).map(s=>`<span class="suggestion-chip" onclick="document.getElementById('dcObj').value='${s}'">${s}</span>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn" onclick="decompStep=0;renderDecompStep()">← 返回</button><button class="btn btn-primary" onclick="dcNext1()">下一步 →</button></div>`;
+  } else if(decompStep===2){
+    const d=DEPTS.find(x=>x.id===decompDraft.dept);
+    const tmpl=DECOMP_TEMPLATES[d?.type||'support'];
+    if(!decompDraft.krs.length) decompDraft.krs=tmpl.map(t=>({text:'',hint:t.hint,suggested:t.kr}));
+    b.innerHTML=`
+    <div style="margin-bottom:10px"><div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Objective</div><div style="font-size:13px;font-weight:500">${decompDraft.objective}</div></div>
+    <div style="font-size:12px;font-weight:500;margin-bottom:8px">拆解为关键结果 (Key Results)</div>
+    ${decompDraft.krs.map((kr,i)=>`
+    <div style="margin-bottom:10px">
+      <label class="fl">KR${i+1} &nbsp;<span style="color:var(--color-text-tertiary);font-weight:400">${kr.hint}</span></label>
+      <input type="text" id="kr${i}" value="${kr.text||''}" placeholder="${kr.suggested}" oninput="decompDraft.krs[${i}].text=this.value">
+    </div>`).join('')}
+    <button class="btn btn-sm" onclick="addKR()" style="margin-bottom:12px">+ 新增 KR</button>
+    <div style="display:flex;gap:8px"><button class="btn" onclick="decompStep=1;renderDecompStep()">← 返回</button><button class="btn btn-primary" onclick="dcNext2()">预览生成 →</button></div>`;
+  } else if(decompStep===3){
+    const d=DEPTS.find(x=>x.id===decompDraft.dept);
+    const krs=decompDraft.krs.map((kr,i)=>kr.text||(document.getElementById('kr'+i)?.value)||kr.suggested);
+    b.innerHTML=`
+    <div class="okr-box"><div class="okr-label">部门 · 月份</div><div class="okr-val">${d?.name} &nbsp;·&nbsp; ${ML[decompDraft.month]}</div></div>
+    <div class="okr-box" style="margin-bottom:12px"><div class="okr-label">Objective</div><div class="okr-val">${decompDraft.objective}</div>
+      <div style="margin-top:8px">${krs.map((kr,i)=>`<div class="kr-item"><span class="kr-num">KR${i+1}</span><span style="font-size:12px">${kr}</span></div>`).join('')}</div>
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">以上 ${krs.length} 个 KR 将自动生成为 ${ML[decompDraft.month]} 的 Deliverables，负责人可在录入目标中更新进度。</div>
+    <div style="display:flex;gap:8px"><button class="btn" onclick="decompStep=2;renderDecompStep()">← 修改</button><button class="btn btn-success" onclick="importDecomp(${JSON.stringify(krs).replace(/"/g,'&quot;')})">确认生成 Deliverables</button></div>`;
+  }
+}
+
+function dcNext0(){
+  decompDraft.dept=document.getElementById('dcDept').value;
+  decompDraft.month=document.getElementById('dcMonth').value;
+  decompStep=1;renderDecompStep();
+}
+function dcNext1(){
+  const v=document.getElementById('dcObj').value.trim();
+  if(!v){alert('请填写本月目标');return;}
+  decompDraft.objective=v;
+  decompDraft.krs=[];
+  decompStep=2;renderDecompStep();
+}
+function dcNext2(){
+  decompDraft.krs=decompDraft.krs.map((kr,i)=>({...kr,text:document.getElementById('kr'+i)?.value||kr.text||kr.suggested}));
+  decompStep=3;renderDecompStep();
+}
+function addKR(){
+  decompDraft.krs.push({text:'',hint:'补充说明',suggested:''});
+  renderDecompStep();
+}
+function importDecomp(krsEncoded){
+  const krs=typeof krsEncoded==='string'?JSON.parse(krsEncoded.replace(/&quot;/g,'"')):krsEncoded;
+  const m=decompDraft.month;
+  const dept=decompDraft.dept;
+  if(!deliverables[m]) deliverables[m]=[];
+  krs.forEach((kr,i)=>{
+    if(kr.trim()) deliverables[m].push({dept,title:kr,priority:'P1',owner:'',progress:0,note:`来自目标拆解：${decompDraft.objective}`});
+  });
+  if(!decompPlans[m]) decompPlans[m]=[];
+  decompPlans[m].push({dept,objective:decompDraft.objective,krs,createdAt:new Date().toLocaleDateString('zh-CN')});
+  save();
+  decompDraft={dept:'',month:'',objective:'',krs:[]};
+  decompStep=0;
+  alert(`已生成 ${krs.filter(k=>k.trim()).length} 个 Deliverables，可在「录入目标」中查看和更新进度`);
+  renderAll();
+}
+
+function renderSavedPlans(){
+  const all=Object.entries(decompPlans).flatMap(([m,plans])=>plans.map(p=>({...p,m})));
+  if(!all.length) return'<div class="empty-state">暂无已保存方案</div>';
+  return all.map((p,i)=>{
+    const d=DEPTS.find(x=>x.id===p.dept);
+    return`<div class="del-item">
+      <div class="del-header"><div style="flex:1;min-width:0"><div class="del-title">${p.objective}</div><div class="del-meta">${d?.name||p.dept} · ${ML[p.m]||p.m} · ${p.createdAt||''}</div></div></div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">${p.krs.length} 个 KR：${p.krs.slice(0,2).join(' / ')}${p.krs.length>2?'…':''}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderExport(){
+  const m=getM();
+  const dels=getDels(m);
+  const stats=calcStats(m);
+  const totalCost=Object.values(COST[m]||{}).reduce((s,v)=>s+v,0);
+  const totalWL=Object.values(WL[m]||{}).reduce((s,v)=>s+v,0);
+  const avg=dels.length>0?Math.round(dels.reduce((s,x)=>s+x.progress,0)/dels.length):0;
+  document.getElementById('tab-export').innerHTML=`
+  <div class="export-section">
+    <div class="card">
+      <div class="card-title">导出月报 PDF</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px;line-height:1.6">将生成包含本月所有数据的月报，包括 KPI 概览、部门达成率表格、Deliverables 明细列表，可直接打印或保存为 PDF。</div>
+      <div style="font-size:12px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">报告月份</span><span>${ML[m]}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">总达成率</span><span class="${sc(avg)}">${dels.length>0?avg+'%':'—'}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">总人力成本</span><span>$${totalCost.toLocaleString()}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span style="color:var(--color-text-secondary)">Deliverables 数</span><span>${dels.length}</span></div>
+      </div>
+      <button class="btn btn-primary" onclick="exportPDF()">导出 PDF 月报</button>
+    </div>
+    <div class="card">
+      <div class="card-title">导出 Excel 数据</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px;line-height:1.6">导出包含本月所有 Deliverables 明细的 CSV 文件，可直接在 Excel 中打开，适合进一步数据分析或归档。</div>
+      <div style="font-size:12px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">包含字段</span><span>部门、目标、优先级、负责人、进度</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">数据行数</span><span>${dels.length} 行</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span style="color:var(--color-text-secondary)">格式</span><span>UTF-8 CSV（兼容 Excel）</span></div>
+      </div>
+      <button class="btn btn-success" onclick="exportCSV()">导出 CSV / Excel</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">数据管理</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" onclick="exportAllJSON()">备份全部数据 (JSON)</button>
+      <button class="btn" onclick="importJSON()">从备份恢复</button>
+      <button class="btn btn-sm" style="color:var(--color-text-danger);border-color:var(--color-border-danger)" onclick="clearAll()">清空所有数据</button>
+    </div>
+    <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:8px">数据存储在浏览器本地存储 (localStorage) 中，同一浏览器刷新后数据保留。建议定期导出 JSON 备份。</div>
+  </div>`;
+}
+
+function exportPDF(){
+  const m=getM();
+  const dels=getDels(m);
+  const stats=calcStats(m);
+  const totalCost=Object.values(COST[m]||{}).reduce((s,v)=>s+v,0);
+  const totalWL=Object.values(WL[m]||{}).reduce((s,v)=>s+v,0);
+  const avg=dels.length>0?Math.round(dels.reduce((s,x)=>s+x.progress,0)/dels.length):0;
+  const cph=totalWL>0?Math.round(totalCost/totalWL):0;
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>AIxC HRIS 月报 ${ML[m]}</title>
+<style>
+body{font-family:Arial,sans-serif;font-size:12px;color:#222;padding:30px;max-width:900px;margin:0 auto}
+h1{font-size:20px;font-weight:600;margin-bottom:4px}
+.sub{color:#666;font-size:12px;margin-bottom:20px}
+.kpi-row{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.kpi-box{border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;min-width:140px}
+.kpi-box .lbl{font-size:11px;color:#666;margin-bottom:4px}
+.kpi-box .val{font-size:18px;font-weight:600}
+.kpi-box .val.g{color:#16a34a}.kpi-box .val.a{color:#d97706}.kpi-box .val.r{color:#dc2626}
+table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:11px}
+th{background:#f3f4f6;padding:7px 10px;text-align:left;border-bottom:1px solid #e5e7eb;font-weight:600}
+td{padding:6px 10px;border-bottom:1px solid #f3f4f6}
+.badge{font-size:10px;padding:2px 6px;border-radius:3px;font-weight:500}
+.badge-g{background:#dcfce7;color:#15803d}.badge-a{background:#fef9c3;color:#92400e}.badge-r{background:#fee2e2;color:#991b1b}
+.badge-b{background:#dbeafe;color:#1d4ed8}.badge-n{background:#f3f4f6;color:#374151}
+h2{font-size:14px;font-weight:600;margin:20px 0 10px;border-bottom:1px solid #e5e7eb;padding-bottom:5px}
+@media print{body{padding:15px}}
+</style></head><body>
+<h1>AIxC HRIS 月度人效报告</h1>
+<div class="sub">生成月份：${ML[m]} &nbsp;·&nbsp; 生成时间：${new Date().toLocaleString('zh-CN')}</div>
+<div class="kpi-row">
+<div class="kpi-box"><div class="lbl">Deliverables 达成率</div><div class="val ${dels.length>0?(avg>=80?'g':avg>=50?'a':'r'):''}">${dels.length>0?avg+'%':'未录入'}</div></div>
+<div class="kpi-box"><div class="lbl">月度人力成本</div><div class="val">$${totalCost.toLocaleString()}</div></div>
+<div class="kpi-box"><div class="lbl">月度工时</div><div class="val">${totalWL.toLocaleString()} hrs</div></div>
+<div class="kpi-box"><div class="lbl">成本效率</div><div class="val">$${cph}/hr</div></div>
+<div class="kpi-box"><div class="lbl">Deliverables 总数</div><div class="val">${dels.length}</div></div>
+</div>
+<h2>各部门达成情况</h2>
+<table><thead><tr><th>部门</th><th>类型</th><th>达成率</th><th>达标/总数</th><th>月度成本</th><th>工时</th><th>$/hr</th></tr></thead><tbody>
+${stats.map(d=>{
+  const dph=d.wl>0?'$'+Math.round(d.cost/d.wl):'—';
+  const sc2=d.avgPct!==null?(d.avgPct>=80?'g':d.avgPct>=50?'a':'r'):'';
+  return`<tr><td>${d.name}</td><td><span class="badge ${d.type==='biz'?'badge-b':'badge-n'}">${d.type==='biz'?'业务':'支持'}</span></td><td><span class="badge ${sc2?'badge-'+sc2:''}">${d.avgPct!==null?d.avgPct+'%':'—'}</span></td><td>${d.completed}/${d.total}</td><td>$${d.cost.toLocaleString()}</td><td>${d.wl}</td><td>${dph}</td></tr>`;
+}).join('')}
+</tbody></table>
+<h2>Deliverables 明细</h2>
+${dels.length===0?'<p style="color:#666">本月暂无录入目标</p>':`<table><thead><tr><th>部门</th><th>目标名称</th><th>优先级</th><th>负责人</th><th>进度</th><th>状态</th></tr></thead><tbody>
+${dels.map(d=>{const dn=DEPTS.find(x=>x.id===d.dept)?.name||d.dept;const st=d.progress>=80?'达标':d.progress>=50?'进行中':'落后';const sc2=d.progress>=80?'g':d.progress>=50?'a':'r';const pb=d.priority==='P0'?'r':d.priority==='P1'?'a':'b';return`<tr><td>${dn}</td><td>${d.title}</td><td><span class="badge badge-${pb}">${d.priority}</span></td><td>${d.owner||'—'}</td><td>${d.progress}%</td><td><span class="badge badge-${sc2}">${st}</span></td></tr>`;}).join('')}
+</tbody></table>`}
+</body></html>`;
+  const win=window.open('','_blank');
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(()=>win.print(),400);
+}
+
+function exportCSV(){
+  const m=getM();
+  const dels=getDels(m);
+  const rows=[['月份','部门','目标名称','优先级','负责人','进度(%)','状态','备注']];
+  dels.forEach(d=>{
+    const dn=DEPTS.find(x=>x.id===d.dept)?.name||d.dept;
+    const st=d.progress>=80?'达标':d.progress>=50?'进行中':'落后';
+    rows.push([ML[m],dn,d.title,d.priority,d.owner||'',d.progress,st,d.note||'']);
+  });
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`AIxC_HRIS_${m}.csv`;
+  a.click();
+}
+
+function exportAllJSON(){
+  const data={deliverables,decompPlans,exportedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`AIxC_HRIS_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importJSON(){
+  const input=document.createElement('input');
+  input.type='file';input.accept='.json';
+  input.onchange=e=>{
+    const file=e.target.files[0];
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        const d=JSON.parse(ev.target.result);
+        if(d.deliverables) deliverables=d.deliverables;
+        if(d.decompPlans) decompPlans=d.decompPlans;
+        save();renderAll();alert('数据恢复成功');
+      }catch(err){alert('文件格式错误，请使用正确的备份文件');}
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function clearAll(){
+  if(!confirm('确认清空所有数据？此操作不可撤销。')) return;
+  deliverables={};decompPlans={};
+  localStorage.removeItem(SK);localStorage.removeItem(SK2);
+  renderAll();
+}
+
+function renderAll(){
+  const active=document.querySelector('.section.active');
+  if(!active) return;
+  const id=active.id.replace('tab-','');
+  if(id==='overview') renderOverview();
+  else if(id==='entry') renderEntry();
+  else if(id==='dept') renderDept();
+  else if(id==='trend') renderTrend();
+  else if(id==='decomp') renderDecomp();
+  else if(id==='export') renderExport();
+}
+renderAll();
+</script>
